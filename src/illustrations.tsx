@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ExerciseId } from './domain/types';
 
-const art: Record<ExerciseId, ReactNode> = {
+const art: Partial<Record<ExerciseId, ReactNode>> = {
   'incline-press': (
     <>
       <line className="il-f" x1="20" y1="138" x2="150" y2="138" />
@@ -158,6 +158,8 @@ const art: Record<ExerciseId, ReactNode> = {
     </>
   ),
 };
+
+export const hasIllustration = (id: ExerciseId) => id in art;
 
 export function Illustration({ id, label }: { id: ExerciseId; label: string }) {
   return (

@@ -1,4 +1,4 @@
-import { alternativeOf, plans } from './catalogue';
+import { alternativeOf, plans, rotation } from './catalogue';
 import { epley } from './progression';
 import { addDays, finishedSessions } from './schedule';
 import type { AppData, ExerciseId, Load } from './types';
@@ -34,15 +34,16 @@ export interface Window {
   jumps: Jump[];
 }
 
-/** Each Plan B lift followed by its Plan A swap, so paired lifts sit side by side in the grid. */
+/** Lifts in the order of the week, each followed by its swap, so paired lifts sit side by side in the grid. */
 export const progressOrder: readonly ExerciseId[] = [
-  ...new Set([
-    ...plans.B.exercises.flatMap((id) => {
-      const alt = alternativeOf(id);
-      return alt ? [id, alt] : [id];
-    }),
-    ...plans.A.exercises,
-  ]),
+  ...new Set(
+    rotation.flatMap((plan) =>
+      plans[plan].exercises.flatMap((id) => {
+        const alt = alternativeOf(id);
+        return alt ? [id, alt] : [id];
+      }),
+    ),
+  ),
 ];
 
 export function timeline(data: AppData, id: ExerciseId): Point[] {

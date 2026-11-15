@@ -18,7 +18,7 @@ const session = (date: string, status: Session['status'], pushdown: Load[]): Ses
 
 describe('progress', () => {
   it('lists every exercise once, paired with its swap', () => {
-    expect(progressOrder.slice(0, 4)).toEqual(['bench-press', 'incline-press', 'lat-pulldown', 'high-row']);
+    expect(progressOrder.slice(0, 4)).toEqual(['incline-press', 'bench-press', 'lat-pulldown', 'high-row']);
     expect([...progressOrder].sort()).toEqual(Object.keys(exercises).sort());
   });
 

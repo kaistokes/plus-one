@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { exercises, plans } from '../domain/catalogue';
-import { activeSession, localDate, nextPlan, targetsFor } from '../domain/schedule';
+import { exercises, plans, rotation } from '../domain/catalogue';
+import { activeSession, localDate, nextPlan, targetsFor, type Day } from '../domain/schedule';
 import { currentStreak } from '../domain/streak';
 import type { AppData, PlanId } from '../domain/types';
 import { longDate, targetSummary } from './format';
@@ -32,11 +32,12 @@ function unsyncedNote(s: SyncStatus): string | null {
   }
 }
 
+const TITLES: Record<Day, string> = { planned: 'Next up', rest: 'Rest day', done: 'Done for today' };
+
 export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscard, onSettings, onCalendar, onProgress }: Props) {
-  const suggested = nextPlan(data);
+  const next = nextPlan(data, new Date());
   const [chosen, setChosen] = useState<PlanId | null>(null);
-  const plan = chosen ?? suggested;
-  const other: PlanId = plan === 'A' ? 'B' : 'A';
+  const plan = chosen ?? next.plan;
   const active = activeSession(data);
   const streak = currentStreak(data, localDate(new Date()));
   const note = unsynced ? unsyncedNote(status) : null;
@@ -51,7 +52,7 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
             {longDate(new Date())}
             {streak > 0 && <> · <span style={{ color: 'var(--cream)' }}>{streak} day streak</span></>}
           </p>
-          <h1 className="title">{active ? 'In progress' : 'Next up'}</h1>
+          <h1 className="title">{active ? 'In progress' : TITLES[next.day]}</h1>
         </div>
         <div style={{ display: 'flex' }}>
           <button className="icon-btn" onClick={onProgress} aria-label="Progress">
@@ -70,7 +71,7 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
         {active ? (
           <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className={`chip chip-${active.plan}`}>Plan {active.plan}</span>
+              <span className={`chip chip-${plans[active.plan].region}`}>{plans[active.plan].name}</span>
               <span className="muted">
                 {active.entries.flatMap((e) => e.sets).filter((s) => s.actual).length} of{' '}
                 {active.entries.flatMap((e) => e.sets).length} sets logged
@@ -82,9 +83,21 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
           </section>
         ) : (
           <>
+            {next.day !== 'planned' && (
+              <p className="muted" style={{ margin: 0, padding: '0 4px' }}>
+                {next.day === 'rest' ? 'Rest or cardio today, 45 to 60 minutes. Or train anyway:' : "Today's session is logged. Want another?"}
+              </p>
+            )}
+            <div className="seg" role="group" aria-label="Plan">
+              {rotation.map((id) => (
+                <button key={id} className={id === plan ? 'on' : ''} aria-pressed={id === plan} onClick={() => setChosen(id)}>
+                  {plans[id].name}
+                </button>
+              ))}
+            </div>
             <section className="card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <span className={`chip chip-${plan}`}>Plan {plan}</span>
+                <span className={`chip chip-${plans[plan].region}`}>{plans[plan].name}</span>
                 <span className="muted">
                   {ids.length} exercises · {totalSets} sets
                 </span>
@@ -116,9 +129,6 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
               <span><span className="mark">↑</span> weight goes up</span>
               <span><span className="mark">↓</span> step back</span>
             </div>
-            <button className="btn-text" style={{ alignSelf: 'flex-start' }} onClick={() => setChosen(other)}>
-              Do Plan {other} instead
-            </button>
           </>
         )}
       </div>
@@ -129,9 +139,9 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
         </p>
       )}
       {active ? (
-        <button className="btn-primary" onClick={onResume}>Resume Plan {active.plan}</button>
+        <button className="btn-primary" onClick={onResume}>Resume {plans[active.plan].name}</button>
       ) : (
-        <button className="btn-primary" onClick={() => onStart(plan)}>Start Plan {plan}</button>
+        <button className="btn-primary" onClick={() => onStart(plan)}>Start {plans[plan].name}</button>
       )}
     </main>
   );

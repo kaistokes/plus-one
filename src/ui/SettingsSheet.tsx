@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { plans } from '../domain/catalogue';
 import { finishedSessions } from '../domain/schedule';
 import type { AppData } from '../domain/types';
 import { shortDate } from './format';
@@ -83,7 +84,7 @@ export function SettingsSheet({ data, config, status, onSave, onSyncNow, onClose
         {error && <p style={{ margin: 0, fontSize: 13, color: 'var(--clay-text)' }}>{error}</p>}
         <p className="muted" style={{ margin: 0, color: status.kind === 'error' ? 'var(--clay-text)' : undefined }}>{statusLine}</p>
         <p className="muted" style={{ margin: 0 }}>
-          {last ? `Last session: Plan ${last.plan}, ${shortDate(last.date)}` : 'No sessions yet'}
+          {last ? `Last session: ${plans[last.plan].name}, ${shortDate(last.date)}` : 'No sessions yet'}
         </p>
         <button className="btn-primary" onClick={save}>Save and sync</button>
         {config && (

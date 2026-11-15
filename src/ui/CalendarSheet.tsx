@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { plans } from '../domain/catalogue';
 import { finishedSessions, localDate } from '../domain/schedule';
 import { currentStreak } from '../domain/streak';
 import type { AppData, PlanId } from '../domain/types';
@@ -76,8 +77,8 @@ export function CalendarSheet({ data, onClose }: Props) {
             return (
               <span
                 key={i}
-                className={`cal-day num${plan ? ` cal-${plan}` : ''}${date === today ? ' today' : ''}`}
-                aria-label={plan ? `${date}, Plan ${plan}` : date}
+                className={`cal-day num${plan ? ` cal-${plans[plan].region}` : ''}${date === today ? ' today' : ''}`}
+                aria-label={plan ? `${date}, ${plans[plan].name}` : date}
               >
                 {d.getDate()}
               </span>
@@ -85,8 +86,8 @@ export function CalendarSheet({ data, onClose }: Props) {
           })}
         </div>
         <div className="muted" style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
-          <span><span className="cal-dot cal-A" /> Plan A</span>
-          <span><span className="cal-dot cal-B" /> Plan B</span>
+          <span><span className="cal-dot cal-upper" /> Upper</span>
+          <span><span className="cal-dot cal-lower" /> Lower</span>
         </div>
       </div>
     </div>

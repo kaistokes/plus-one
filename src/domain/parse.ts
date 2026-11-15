@@ -29,7 +29,7 @@ function entry(v: unknown, path: string): Entry {
 
 function session(v: unknown, path: string): Session {
   if (!isObj(v) || !Array.isArray(v.entries)) return fail(path);
-  const plan = v.plan === 'A' || v.plan === 'B' ? v.plan : fail(`${path}.plan`);
+  const plan = v.plan === 'A' || v.plan === 'B' || v.plan === 'C' || v.plan === 'D' ? v.plan : fail(`${path}.plan`);
   const status =
     v.status === 'active' || v.status === 'finished' || v.status === 'discarded' ? v.status : fail(`${path}.status`);
   return {

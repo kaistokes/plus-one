@@ -13,9 +13,8 @@ interface Props {
 }
 
 function colorOf(id: ExerciseId): string {
-  const inA = plans.A.exercises.includes(id);
-  const inB = plans.B.exercises.includes(id);
-  return inA && inB ? 'var(--cream)' : inA ? 'var(--sage)' : 'var(--dusk)';
+  const regions = new Set(Object.values(plans).filter((p) => p.exercises.includes(id)).map((p) => p.region));
+  return regions.size !== 1 ? 'var(--cream)' : regions.has('upper') ? 'var(--sage)' : 'var(--dusk)';
 }
 
 const signed = (change: number) => (change > 0 ? `+${kg(change)}` : change < 0 ? `−${kg(-change)}` : '±0');

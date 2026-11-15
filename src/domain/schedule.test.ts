@@ -16,28 +16,43 @@ const finish = (s: Session, reps: number): Session => ({
 const day = (n: number) => new Date(2026, 9, n, 7, 0);
 
 describe('schedule', () => {
-  it('starts on Plan A and alternates after each finished session', () => {
-    expect(nextPlan(emptyData)).toBe('A');
-    const a = finish(startSession(emptyData, 'A', day(1), 'a'), 8);
-    const data: AppData = { version: 1, sessions: [a] };
-    expect(nextPlan(data)).toBe('B');
+  const nov = (n: number) => new Date(2026, 10, n, 7, 0);
+  const done = (plan: Session['plan'], n: number, id = `${plan}${n}`) => finish(startSession(emptyData, plan, nov(n), id), 8);
+
+  it('follows the week: Upper A Monday, Lower A Tuesday, Upper B Thursday, Lower B Friday', () => {
+    expect([16, 17, 19, 20].map((n) => nextPlan(emptyData, nov(n)))).toEqual([
+      { plan: 'A', day: 'planned' },
+      { plan: 'C', day: 'planned' },
+      { plan: 'B', day: 'planned' },
+      { plan: 'D', day: 'planned' },
+    ]);
   });
 
-  it('keeps the A then B order across rest days of any length', () => {
-    const a = finish(startSession(emptyData, 'A', day(1), 'a'), 8);
-    const b = finish(startSession({ version: 1, sessions: [a] }, 'B', day(9), 'b'), 8);
-    expect(nextPlan({ version: 1, sessions: [a] })).toBe('B');
-    expect(nextPlan({ version: 1, sessions: [a, b] })).toBe('A');
+  it('on a rest day offers the plan after the last one finished', () => {
+    expect(nextPlan(emptyData, nov(15))).toEqual({ plan: 'A', day: 'rest' });
+    expect(nextPlan({ version: 1, sessions: [done('A', 16), done('C', 17)] }, nov(18))).toEqual({ plan: 'B', day: 'rest' });
+    expect(nextPlan({ version: 1, sessions: [done('D', 20)] }, nov(21))).toEqual({ plan: 'A', day: 'rest' });
+  });
+
+  it("moves on once today's plan is logged", () => {
+    expect(nextPlan({ version: 1, sessions: [done('A', 16)] }, nov(16))).toEqual({ plan: 'C', day: 'done' });
+  });
+
+  it('keeps a missed day missed, so Tuesday is still Lower A', () => {
+    expect(nextPlan({ version: 1, sessions: [done('D', 13)] }, nov(17))).toEqual({ plan: 'C', day: 'planned' });
   });
 
   it('ignores active and discarded sessions when picking the next plan', () => {
-    const a = finish(startSession(emptyData, 'A', day(1), 'a'), 8);
-    const active = startSession(emptyData, 'B', day(3), 'b');
-    const discarded: Session = { ...startSession(emptyData, 'B', day(3), 'c'), status: 'discarded' };
-    expect(nextPlan({ version: 1, sessions: [a, active, discarded] })).toBe('B');
+    const active = startSession(emptyData, 'A', nov(16), 'b');
+    const discarded: Session = { ...startSession(emptyData, 'A', nov(16), 'c'), status: 'discarded' };
+    expect(nextPlan({ version: 1, sessions: [active, discarded] }, nov(16))).toEqual({ plan: 'A', day: 'planned' });
   });
 
-  it('carries the cable pushdown across Plan A and Plan B', () => {
+  it('reads sessions logged under the old two-plan rotation', () => {
+    expect(nextPlan({ version: 1, sessions: [done('B', 14)] }, nov(15))).toEqual({ plan: 'D', day: 'rest' });
+  });
+
+  it('carries the cable pushdown across Upper A and Upper B', () => {
     const a = finish(startSession(emptyData, 'A', day(1), 'a'), 6);
     const afterA: AppData = { version: 1, sessions: [a] };
     const b = startSession(afterA, 'B', day(3), 'b');
@@ -46,15 +61,15 @@ describe('schedule', () => {
       { weight: 20, reps: 7 },
       { weight: 20, reps: 7 },
     ]);
-    const bench = b.entries.find((e) => e.exercise === 'bench-press');
-    expect(bench?.sets.every((s) => s.target === null)).toBe(true);
+    const press = b.entries.find((e) => e.exercise === 'shoulder-press');
+    expect(press?.sets.every((s) => s.target === null)).toBe(true);
     expect(exerciseHistory(afterA, 'cable-pushdown')).toHaveLength(1);
   });
 
   it('swaps a busy station for its pair and back, keeping each history separate', () => {
     expect(alternativeOf('bench-press')).toBe('incline-press');
     expect(alternativeOf('incline-press')).toBe('bench-press');
-    expect(alternativeOf('high-row')).toBe('lat-pulldown');
+    expect(alternativeOf('high-row')).toBeUndefined();
     expect(alternativeOf('machine-preacher-curl')).toBe('db-curl');
     expect(alternativeOf('db-lateral-raise')).toBe('machine-lateral-raise');
     expect(alternativeOf('cable-pushdown')).toBeUndefined();

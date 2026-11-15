@@ -21,7 +21,11 @@ const dumbbells: WeightLadder = {
   ],
 };
 
+const unconfirmedStack: WeightLadder = stack;
+const heldPlate: WeightLadder = { kind: 'list', values: [2.5, 5, 10, 15, 20, 25] };
+
 const reps = { min: 5, max: 8 };
+const trunkReps = { min: 8, max: 12 };
 
 export const exercises: Record<ExerciseId, Exercise> = {
   'incline-press': {
@@ -36,7 +40,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'high-row': {
     id: 'high-row',
     name: 'High to low row',
-    sets: 3,
+    sets: 2,
     repRange: reps,
     unit: 'kg/side',
     weights: plates,
@@ -105,22 +109,168 @@ export const exercises: Record<ExerciseId, Exercise> = {
     weights: selectStack,
     startWeight: 10,
   },
+  'shoulder-press': {
+    id: 'shoulder-press',
+    name: 'Shoulder press',
+    sets: 3,
+    repRange: reps,
+    unit: 'kg/side',
+    weights: plates,
+    startWeight: 10,
+  },
+  'lat-pullover': {
+    id: 'lat-pullover',
+    name: 'Cable lat pullover',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg stack',
+    weights: pushdownStack,
+    startWeight: 15,
+  },
+  'db-shrug': {
+    id: 'db-shrug',
+    name: 'Dumbbell shrug',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg/hand',
+    weights: dumbbells,
+    startWeight: 20,
+  },
+  'pec-deck': {
+    id: 'pec-deck',
+    name: 'Pec deck',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg stack',
+    weights: unconfirmedStack,
+    startWeight: 30,
+  },
+  'calf-press': {
+    id: 'calf-press',
+    name: 'Calf press',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg stack',
+    weights: unconfirmedStack,
+    startWeight: 40,
+  },
+  'leg-extension': {
+    id: 'leg-extension',
+    name: 'Leg extension',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg stack',
+    weights: unconfirmedStack,
+    startWeight: 30,
+  },
+  'hack-squat': {
+    id: 'hack-squat',
+    name: 'Hack squat',
+    sets: 3,
+    repRange: reps,
+    unit: 'kg/side',
+    weights: plates,
+    startWeight: 20,
+  },
+  'back-raise': {
+    id: 'back-raise',
+    name: '45° back raise',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg plate',
+    weights: heldPlate,
+    startWeight: 5,
+  },
+  'cable-woodchop': {
+    id: 'cable-woodchop',
+    name: 'Cable woodchop, each side',
+    sets: 3,
+    repRange: trunkReps,
+    unit: 'kg stack',
+    weights: pushdownStack,
+    startWeight: 10,
+  },
+  'hip-thrust': {
+    id: 'hip-thrust',
+    name: 'Hip thrust machine',
+    sets: 3,
+    repRange: reps,
+    unit: 'kg/side',
+    weights: plates,
+    startWeight: 20,
+  },
+  'hip-abduction': {
+    id: 'hip-abduction',
+    name: 'Hip abduction',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg stack',
+    weights: unconfirmedStack,
+    startWeight: 30,
+  },
+  rdl: {
+    id: 'rdl',
+    name: 'Romanian deadlift',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg bar',
+    weights: bar,
+    startWeight: 60,
+  },
+  'lying-leg-curl': {
+    id: 'lying-leg-curl',
+    name: 'Lying leg curl',
+    sets: 2,
+    repRange: reps,
+    unit: 'kg stack',
+    weights: unconfirmedStack,
+    startWeight: 20,
+  },
+  'db-side-bend': {
+    id: 'db-side-bend',
+    name: '45° side bend, each side',
+    sets: 3,
+    repRange: trunkReps,
+    unit: 'kg/hand',
+    weights: dumbbells,
+    startWeight: 15,
+  },
 };
 
 export const plans: Record<PlanId, Plan> = {
   A: {
     id: 'A',
-    exercises: ['incline-press', 'high-row', 'db-lateral-raise', 'db-curl', 'cable-pushdown'],
+    name: 'Upper A',
+    region: 'upper',
+    exercises: ['incline-press', 'lat-pulldown', 'high-row', 'machine-lateral-raise', 'machine-preacher-curl', 'cable-pushdown'],
   },
   B: {
     id: 'B',
-    exercises: ['bench-press', 'lat-pulldown', 'machine-lateral-raise', 'machine-preacher-curl', 'cable-pushdown'],
+    name: 'Upper B',
+    region: 'upper',
+    exercises: ['shoulder-press', 'lat-pullover', 'db-shrug', 'pec-deck', 'db-curl', 'cable-pushdown'],
+  },
+  C: {
+    id: 'C',
+    name: 'Lower A',
+    region: 'lower',
+    exercises: ['calf-press', 'leg-extension', 'hack-squat', 'back-raise', 'cable-woodchop'],
+  },
+  D: {
+    id: 'D',
+    name: 'Lower B',
+    region: 'lower',
+    exercises: ['calf-press', 'hip-thrust', 'hip-abduction', 'rdl', 'lying-leg-curl', 'db-side-bend'],
   },
 };
 
+/** The week, indexed by `Date.getDay()` (Sunday is 0). Days without a plan are rest or cardio. */
+export const week: readonly (PlanId | null)[] = [null, 'A', 'C', null, 'B', 'D', null];
+
+export const rotation: readonly PlanId[] = ['A', 'C', 'B', 'D'];
+
 const swapPairs: readonly [ExerciseId, ExerciseId][] = [
   ['bench-press', 'incline-press'],
-  ['lat-pulldown', 'high-row'],
   ['db-curl', 'machine-preacher-curl'],
   ['machine-lateral-raise', 'db-lateral-raise'],
 ];

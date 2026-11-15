@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { alternativeOf, exercises } from '../domain/catalogue';
+import { alternativeOf, exercises, plans } from '../domain/catalogue';
 import { exerciseHistory, targetsFor } from '../domain/schedule';
 import type { AppData, ExerciseId, Load, Session } from '../domain/types';
-import { Illustration } from '../illustrations';
+import { hasIllustration, Illustration } from '../illustrations';
 import { coachLine } from './format';
 import { Icon } from './icons';
 import { SetRow } from './SetRow';
@@ -47,6 +47,7 @@ export function WorkoutScreen({ data, session, onSet, onStep, onSwap, onFinish, 
   const coach = coachLine(exercise.id, targets, last);
   const alternative = alternativeOf(exercise.id);
   const isLast = page === session.entries.length - 1;
+  const plan = plans[session.plan];
   const go = (p: number) => {
     setPage(p);
     setEditing(null);
@@ -66,7 +67,7 @@ export function WorkoutScreen({ data, session, onSet, onStep, onSwap, onFinish, 
         <button className="icon-btn" onClick={onLeave} aria-label="Back to home">
           <Icon name="close" />
         </button>
-        <span className={`chip chip-${session.plan}`}>Plan {session.plan}</span>
+        <span className={`chip chip-${plan.region}`}>{plan.name}</span>
         <div className="progress" style={{ gridTemplateColumns: `repeat(${session.entries.length}, 1fr)` }}>
           {session.entries.map((e, i) => (
             <span
@@ -74,7 +75,7 @@ export function WorkoutScreen({ data, session, onSet, onStep, onSwap, onFinish, 
               style={{
                 background:
                   i === page || e.sets.every((s) => s.actual)
-                    ? session.plan === 'A'
+                    ? plan.region === 'upper'
                       ? 'var(--sage)'
                       : 'var(--dusk)'
                     : undefined,
@@ -89,9 +90,11 @@ export function WorkoutScreen({ data, session, onSet, onStep, onSwap, onFinish, 
       </header>
 
       <div className="scroll">
-        <div className="art">
-          <Illustration id={exercise.id} label={exercise.name} />
-        </div>
+        {hasIllustration(exercise.id) && (
+          <div className="art">
+            <Illustration id={exercise.id} label={exercise.name} />
+          </div>
+        )}
         <div style={{ padding: '0 4px' }}>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>{exercise.name}</h1>
           {coach && (

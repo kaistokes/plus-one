@@ -1,14 +1,27 @@
 # +1
 
-A progressive overload tracker for an iPhone, built as an installable web app. It needs no App Store and no Apple developer account. It alternates Plan A and Plan B, shows the weight and reps to beat on every set, and works with no signal in the gym.
+A progressive overload tracker for an iPhone, built as an installable web app. It needs no App Store and no Apple developer account. It follows a four-day upper/lower week, shows the weight and reps to beat on every set, and works with no signal in the gym.
+
+## The week
+
+| Day | Plan |
+|---|---|
+| Monday | Upper A: incline chest press, lat pulldown, high to low row, lateral raise machine, preacher curl, single-arm pushdown |
+| Tuesday | Lower A: calf press, leg extension, hack squat, 45° back raise, cable woodchop |
+| Wednesday | Rest or cardio |
+| Thursday | Upper B: shoulder press, cable lat pullover, dumbbell shrug, pec deck, seated dumbbell curl, single-arm pushdown |
+| Friday | Lower B: calf press, hip thrust machine, hip abduction, Romanian deadlift, lying leg curl, 45° side bend |
+| Weekend | Rest or cardio |
+
+The home screen opens on today's plan. On a rest day, or once today's plan is logged, it offers the plan after the last one you finished, and the four plan buttons let you pick any of them. Plans and the week live in [src/domain/catalogue.ts](src/domain/catalogue.ts).
 
 ## How the targets work
 
-Every exercise uses a 5 to 8 rep range (double progression). Each set has its own target, and the heaviest set always comes first, when you have the most energy.
+Every exercise uses a 5 to 8 rep range (double progression), except the two oblique lifts, the woodchop and side bend, which use 8 to 12 per side. Each set has its own target, and the heaviest set always comes first, when you have the most energy.
 
 1. **First session.** Log what you can lift close to failure. This calibrates everything after it.
 2. **Below 8 on a set.** That set gets one more rep next time, at the same weight.
-3. **8 on a set.** That set's weight goes up one step. The new rep target is estimated with the Epley formula, for example 40 × 8 becomes 42.5 × 5. A target never goes above 8 or below 5 reps, so after a big jump on a machine stack it asks for 5 and you build up from what you manage.
+3. **8 on a set.** That set's weight goes up one step. The new rep target is estimated with the Epley formula, for example 40 × 8 becomes 42.5 × 5. A target never goes outside the rep range, so after a big jump on a machine stack it asks for 5 and you build up from what you manage.
 4. **Stuck.** Three sessions at the same weights without more total reps drops every set about 10% so you can build back up.
 
 Tick a set when you hit the target. If you didn't, tap the weight or reps and use the plus and minus buttons to log what you actually did. A set below target turns clay coloured.
@@ -48,7 +61,7 @@ Syncing merges sessions by ID, so syncing twice or after a session logged offlin
 
 ## Changing equipment steps
 
-Weights move along a ladder per exercise in [src/domain/catalogue.ts](src/domain/catalogue.ts). Plates step by 2.5 kg per side, the bench bar by 5 kg and the lat pulldown stack by 5 kg. The pushdown stack goes up 2.5 kg at a time to 17.5 kg, then 3.75 kg (21.25, 25, 28.75 and so on). The lateral raise and preacher curl machines follow their Select stack. Dumbbells go up 1 kg at a time to 10 kg, then by `DUMBBELL_ABOVE_10_STEP` (2.5 kg). The weight you log always wins over the suggestion.
+Weights move along a ladder per exercise in [src/domain/catalogue.ts](src/domain/catalogue.ts). Plates step by 2.5 kg per side, the bench bar by 5 kg and the lat pulldown stack by 5 kg. The pushdown stack goes up 2.5 kg at a time to 17.5 kg, then 3.75 kg (21.25, 25, 28.75 and so on). The lateral raise and preacher curl machines follow their Select stack. The lat pullover and woodchop share the pushdown stack. The 45° back raise holds one plate (2.5, 5, 10, 15, 20 or 25 kg). The pec deck, leg extension, lying leg curl, hip abduction and calf press use a placeholder 5 kg step until their stacks are checked. Dumbbells go up 1 kg at a time to 10 kg, then by `DUMBBELL_ABOVE_10_STEP` (2.5 kg). The weight you log always wins over the suggestion.
 
 ## Development
 

@@ -1,4 +1,4 @@
-import { exercises, plans } from './catalogue';
+import { exercises, plans, rotation, week } from './catalogue';
 import { nextTargets, type Targets } from './progression';
 import type { AppData, Entry, ExerciseId, Load, PlanId, Session } from './types';
 
@@ -10,9 +10,26 @@ export const finishedSessions = (data: AppData) =>
 export const activeSession = (data: AppData): Session | undefined =>
   data.sessions.filter((s) => s.status === 'active').sort(byStart).at(-1);
 
-export function nextPlan(data: AppData): PlanId {
-  const last = finishedSessions(data).at(-1);
-  return last?.plan === 'A' ? 'B' : 'A';
+export type Day = 'planned' | 'rest' | 'done';
+
+export interface NextUp {
+  plan: PlanId;
+  day: Day;
+}
+
+const afterInRotation = (plan: PlanId | undefined): PlanId =>
+  rotation[plan === undefined ? 0 : (rotation.indexOf(plan) + 1) % rotation.length] ?? 'A';
+
+/** Today's plan from the week. On a rest day, or once today's plan is done, the plan after the last one finished. */
+export function nextPlan(data: AppData, now: Date): NextUp {
+  const today = localDate(now);
+  const finished = finishedSessions(data);
+  const planned = week[now.getDay()] ?? null;
+  if (planned && !finished.some((s) => s.date === today && s.plan === planned)) return { plan: planned, day: 'planned' };
+  return {
+    plan: afterInRotation(finished.at(-1)?.plan),
+    day: finished.some((s) => s.date === today) ? 'done' : 'rest',
+  };
 }
 
 export function exerciseHistory(data: AppData, id: ExerciseId): Load[][] {

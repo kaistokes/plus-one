@@ -105,12 +105,12 @@ input {
   border-radius: 999px;
 }
 
-.chip-A {
+.chip-upper {
   background: var(--sage-bg);
   color: var(--sage-text);
 }
 
-.chip-B {
+.chip-lower {
   background: var(--dusk-bg);
   color: var(--dusk-text);
 }
@@ -376,17 +376,17 @@ input {
   color: var(--stone);
 }
 
-.cal-A,
-.cal-B {
+.cal-upper,
+.cal-lower {
   color: var(--ink);
   font-weight: 600;
 }
 
-.cal-A {
+.cal-upper {
   background: var(--sage);
 }
 
-.cal-B {
+.cal-lower {
   background: var(--dusk);
 }
 
