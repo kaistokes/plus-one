@@ -63,4 +63,5 @@ Sets are working sets. Reps are 5–8 unless noted.
 - I can't move benches to the cable towers, so I can't do single-arm or bench-supported cable setups.
 - The lat pullover and woodchop use the same cable stack as the pushdown.
 - The lateral raise and preacher curl machines are Hammer Strength Select.
-- I haven't checked the weight stacks on the pec deck, leg extension, lying leg curl, hip abduction or calf press yet.
+- The lying leg curl uses the same stack numbers as the Select machines.
+- The pec deck is a Hammer Strength Select. I haven't checked its weight stack in person yet.

@@ -21,7 +21,23 @@ const dumbbells: WeightLadder = {
   ],
 };
 
-const unconfirmedStack: WeightLadder = stack;
+const calfPressStack: WeightLadder = {
+  kind: 'list',
+  values: Array.from({ length: 20 }, (_, i) => 5 + i * 10),
+};
+const SELECT_ADD_ON = 2.5;
+const select138Stack: WeightLadder = {
+  kind: 'list',
+  values: Array.from({ length: 20 }, (_, i) => 5 + i * 7).flatMap((plate) => [
+    plate,
+    plate + SELECT_ADD_ON,
+    plate + 2 * SELECT_ADD_ON,
+  ]),
+};
+const hipAbductionStack: WeightLadder = {
+  kind: 'list',
+  values: Array.from({ length: 9 }, (_, i) => (i + 1) * 7),
+};
 const heldPlate: WeightLadder = { kind: 'list', values: [2.5, 5, 10, 15, 20, 25] };
 
 const reps = { min: 5, max: 8 };
@@ -142,8 +158,8 @@ export const exercises: Record<ExerciseId, Exercise> = {
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
-    weights: unconfirmedStack,
-    startWeight: 30,
+    weights: select138Stack,
+    startWeight: 26,
   },
   'calf-press': {
     id: 'calf-press',
@@ -151,8 +167,8 @@ export const exercises: Record<ExerciseId, Exercise> = {
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
-    weights: unconfirmedStack,
-    startWeight: 40,
+    weights: calfPressStack,
+    startWeight: 35,
   },
   'leg-extension': {
     id: 'leg-extension',
@@ -160,8 +176,8 @@ export const exercises: Record<ExerciseId, Exercise> = {
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
-    weights: unconfirmedStack,
-    startWeight: 30,
+    weights: select138Stack,
+    startWeight: 26,
   },
   'hack-squat': {
     id: 'hack-squat',
@@ -205,8 +221,8 @@ export const exercises: Record<ExerciseId, Exercise> = {
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
-    weights: unconfirmedStack,
-    startWeight: 30,
+    weights: hipAbductionStack,
+    startWeight: 28,
   },
   rdl: {
     id: 'rdl',
@@ -223,7 +239,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
-    weights: unconfirmedStack,
+    weights: selectStack,
     startWeight: 20,
   },
   'db-side-bend': {
