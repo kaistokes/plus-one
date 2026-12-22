@@ -4,6 +4,7 @@ import { finishedSessions } from '../domain/schedule';
 import type { AppData } from '../domain/types';
 import { shortDate } from './format';
 import type { SyncConfig } from '../storage/sync';
+import { Sheet } from './Sheet';
 import type { SyncStatus } from './useStore';
 
 interface Props {
@@ -54,50 +55,44 @@ export function SettingsSheet({ data, config, status, onSave, onSyncNow, onEditP
   const last = finishedSessions(data).at(-1);
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-label="Settings" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Settings</h2>
-          <button className="btn-text" onClick={onClose}>Done</button>
+    <Sheet label="Settings" onClose={onClose}>
+      <button className="btn-secondary" onClick={onEditPlans}>Edit plans and exercises</button>
+      <h3>Backup</h3>
+      <p className="muted">
+        Your log is saved to <span className="num">log.json</span> in a private GitHub repo. Each copy of the app
+        (Safari, Home Screen, PC) needs the token once.
+      </p>
+      <label className="field">
+        GitHub username
+        <input value={owner} onChange={(e) => setOwner(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="your-username" />
+      </label>
+      <label className="field">
+        Private repo
+        <input value={repo} onChange={(e) => setRepo(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      </label>
+      <label className="field">
+        Fine-grained token
+        <input
+          type="password"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          autoComplete="off"
+          placeholder={config ? `Saved, ends in ${config.token.slice(-4)}. Paste to replace.` : 'github_pat_…'}
+        />
+      </label>
+      {error && <p className="note danger" role="alert">{error}</p>}
+      <p className={`muted${status.kind === 'error' ? ' danger' : ''}`}>{statusLine}</p>
+      <p className="muted">
+        {last ? `Last session: ${planOfSession(data, last).name}, ${shortDate(last.date)}` : 'No sessions yet'}
+      </p>
+      <button className="btn-primary" onClick={save}>Save and sync</button>
+      {config && (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn-secondary" onClick={onSyncNow}>Sync now</button>
+          <button className="btn-secondary" onClick={() => onSave(null)}>Turn off</button>
         </div>
-        <button className="btn-secondary" onClick={onEditPlans}>Edit plans and exercises</button>
-        <h3 style={{ margin: '8px 0 0', fontSize: 16, fontWeight: 600 }}>Backup</h3>
-        <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
-          Your log is saved to <span className="num">log.json</span> in a private GitHub repo. Each copy of the app
-          (Safari, Home Screen, PC) needs the token once.
-        </p>
-        <label className="field">
-          GitHub username
-          <input value={owner} onChange={(e) => setOwner(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="your-username" />
-        </label>
-        <label className="field">
-          Private repo
-          <input value={repo} onChange={(e) => setRepo(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-        </label>
-        <label className="field">
-          Fine-grained token
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            autoComplete="off"
-            placeholder={config ? `Saved, ends in ${config.token.slice(-4)}. Paste to replace.` : 'github_pat_…'}
-          />
-        </label>
-        {error && <p style={{ margin: 0, fontSize: 13, color: 'var(--clay-text)' }}>{error}</p>}
-        <p className="muted" style={{ margin: 0, color: status.kind === 'error' ? 'var(--clay-text)' : undefined }}>{statusLine}</p>
-        <p className="muted" style={{ margin: 0 }}>
-          {last ? `Last session: ${planOfSession(data, last).name}, ${shortDate(last.date)}` : 'No sessions yet'}
-        </p>
-        <button className="btn-primary" onClick={save}>Save and sync</button>
-        {config && (
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn-secondary" onClick={onSyncNow}>Sync now</button>
-            <button className="btn-secondary" onClick={() => onSave(null)}>Turn off</button>
-          </div>
-        )}
-        <button className="btn-secondary" onClick={() => exportBackup(data)}>Export backup file</button>
-      </div>
-    </div>
+      )}
+      <button className="btn-secondary" onClick={() => exportBackup(data)}>Export backup file</button>
+    </Sheet>
   );
 }

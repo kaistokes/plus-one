@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { exercises } from '../domain/catalogue';
 import { planOfSession, plansOf } from '../domain/program';
 import { activeSession, localDate, nextPlan, targetsFor, type Day } from '../domain/schedule';
 import { currentStreak } from '../domain/streak';
-import type { AppData, PlanId } from '../domain/types';
-import { longDate, targetSummary } from './format';
+import type { AppData, ExerciseId, PlanId } from '../domain/types';
+import { describeSets, longDate } from './format';
 import { Icon } from './icons';
+import { PlanNames } from './PlanNames';
+import { Landscape } from './scene/Landscape';
+import { liftsOfPlan, liftsOfSession, loggedShare } from './scene/model';
 import type { SyncStatus } from './useStore';
 
 interface Props {
   data: AppData;
   status: SyncStatus;
   unsynced: boolean;
+  lift: number;
+  onLift: (lift: number) => void;
   onStart: (plan: PlanId) => void;
   onResume: () => void;
   onDiscard: (id: string) => void;
@@ -33,120 +38,78 @@ function unsyncedNote(s: SyncStatus): string | null {
   }
 }
 
-const TITLES: Record<Day, string> = { planned: 'Next up', rest: 'Rest day', done: 'Done for today' };
+const TODAY: Record<Day, string> = { planned: 'Next up', rest: 'Rest day', done: 'Done for today' };
 
-export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscard, onSettings, onCalendar, onProgress }: Props) {
+export function HomeScreen({ data, status, unsynced, lift, onLift, onStart, onResume, onDiscard, onSettings, onCalendar, onProgress }: Props) {
   const next = nextPlan(data, new Date());
   const [chosen, setChosen] = useState<PlanId | null>(null);
-  const plans = plansOf(data);
+  const plans = useMemo(() => plansOf(data), [data]);
   const plan = plans.find((p) => p.id === (chosen ?? next.plan)) ?? plans[0]!;
   const active = activeSession(data);
   const activePlan = active && planOfSession(data, active);
   const streak = currentStreak(data, localDate(new Date()));
   const note = unsynced ? unsyncedNote(status) : null;
-  const ids = plan.exercises;
-  const restLine = data.program ? 'Nothing planned today. Or train anyway:' : 'Rest or cardio today, 45 to 60 minutes. Or train anyway:';
-  const totalSets = ids.reduce((n, id) => n + exercises[id].sets, 0);
+  const lifts = useMemo(() => (active ? liftsOfSession(data, active) : liftsOfPlan(data, plan)), [data, active, plan]);
+  const restLine = data.program ? 'Nothing planned today, but you can still train.' : 'Rest, or 45 to 60 minutes of cardio.';
+
+  const targetOf = (id: ExerciseId) => {
+    const targets = targetsFor(data, id);
+    return targets.reason === 'baseline' ? 'First time' : describeSets(targets.sets);
+  };
+  const progressOf = (done: boolean[]) => (done.every(Boolean) ? 'Done' : `${done.filter(Boolean).length} of ${done.length}`);
 
   return (
-    <main className="screen">
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '0 4px' }}>
-        <div>
-          <p className="muted" style={{ margin: 0 }}>
+    <main className="screen home">
+      <Landscape model={{ view: 'range', key: active?.id ?? plan.id, at: lift, hour: loggedShare(lifts), lifts }} />
+      <div className="sky">
+        <header className="bar">
+          <p>
             {longDate(new Date())}
-            {streak > 0 && <> · <span style={{ color: 'var(--cream)' }}>{streak} day streak</span></>}
+            <br />
+            {active ? 'In progress' : TODAY[next.day]}
+            {streak > 0 && `, ${streak} day streak`}
           </p>
-          <h1 className="title">{active ? 'In progress' : TITLES[next.day]}</h1>
-        </div>
-        <div style={{ display: 'flex' }}>
-          <button className="icon-btn" onClick={onProgress} aria-label="Progress">
-            <Icon name="chart" />
-          </button>
-          <button className="icon-btn" onClick={onCalendar} aria-label="Calendar">
-            <Icon name="calendar" />
-          </button>
-          <button className="icon-btn" onClick={onSettings} aria-label="Settings">
-            <Icon name="settings" />
-          </button>
-        </div>
-      </header>
-
-      <div className="scroll">
-        {active && activePlan ? (
-          <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className={`chip chip-${activePlan.region}`}>{activePlan.name}</span>
-              <span className="muted">
-                {active.entries.flatMap((e) => e.sets).filter((s) => s.actual).length} of{' '}
-                {active.entries.flatMap((e) => e.sets).length} sets logged
-              </span>
-            </div>
-            <button className="btn-text" style={{ alignSelf: 'flex-start', color: 'var(--clay-text)' }} onClick={() => onDiscard(active.id)}>
-              Discard this session
-            </button>
-          </section>
+          <button className="icon-btn" onClick={onProgress} aria-label="Progress"><Icon name="chart" /></button>
+          <button className="icon-btn" onClick={onCalendar} aria-label="Calendar"><Icon name="calendar" /></button>
+          <button className="icon-btn" onClick={onSettings} aria-label="Settings"><Icon name="settings" /></button>
+        </header>
+        {activePlan ? (
+          <h1 className="names-one">{activePlan.name}</h1>
         ) : (
-          <>
-            {next.day !== 'planned' && (
-              <p className="muted" style={{ margin: 0, padding: '0 4px' }}>
-                {next.day === 'rest' ? restLine : "Today's session is logged. Want another?"}
-              </p>
-            )}
-            <div className="seg seg-plans" role="group" aria-label="Plan">
-              {plans.map((p) => (
-                <button key={p.id} className={p === plan ? 'on' : ''} aria-pressed={p === plan} onClick={() => setChosen(p.id)}>
-                  {p.name}
-                </button>
-              ))}
-            </div>
-            <section className="card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <span className={`chip chip-${plan.region}`}>{plan.name}</span>
-                <span className="muted">
-                  {ids.length} {ids.length === 1 ? 'exercise' : 'exercises'} · {totalSets} sets
-                </span>
-              </div>
-              {ids.map((id) => {
-                const t = targetSummary(targetsFor(data, id));
-                return (
-                  <div className="ex-row" key={id}>
-                    <span>{exercises[id].name}</span>
-                    {t ? (
-                      <span className="num" style={{ whiteSpace: 'nowrap' }}>
-                        {t.groups.map((g, i) => (
-                          <span key={i}>
-                            {i > 0 && <span style={{ color: 'var(--stone)' }}> · </span>}
-                            {g.reps} <span style={{ color: 'var(--stone)', fontWeight: 400 }}>@ {g.weight}</span>
-                          </span>
-                        ))}{' '}
-                        <span className="mark">{t.mark}</span>
-                      </span>
-                    ) : (
-                      <span className="muted">Calibrate</span>
-                    )}
-                  </div>
-                );
-              })}
-            </section>
-            <div className="muted" style={{ display: 'flex', gap: 16, padding: '0 6px', flexWrap: 'wrap' }}>
-              <span><span className="mark">+1</span> add a rep</span>
-              <span><span className="mark">↑</span> weight goes up</span>
-              <span><span className="mark">↓</span> step back</span>
-            </div>
-          </>
+          <PlanNames
+            plans={plans}
+            chosen={plan.id}
+            onChoose={(id) => {
+              setChosen(id);
+              onLift(0);
+            }}
+          />
         )}
+        {!active && next.day === 'rest' && <p className="aside">{restLine}</p>}
       </div>
 
-      {note && (
-        <p className="muted" role="status" style={{ margin: 0, padding: '0 4px', color: status.kind === 'error' ? 'var(--clay-text)' : undefined }}>
-          {note}
-        </p>
-      )}
-      {active ? (
-        <button className="btn-primary" onClick={onResume}>Resume {activePlan?.name}</button>
-      ) : (
-        <button className="btn-primary" onClick={() => onStart(plan.id)}>Start {plan.name}</button>
-      )}
+      <div className="page">
+        <div className="card rows" key={active?.id ?? plan.id}>
+          {lifts.map((l, i) => {
+            const id = l.id as ExerciseId;
+            return (
+              <button key={id} className="row" style={{ animationDelay: `${Math.min(i, 8) * 32}ms` }} aria-pressed={i === lift} onClick={() => onLift(i)}>
+                <b>{exercises[id].name}</b>
+                <span className="num">{active ? progressOf(l.done) : targetOf(id)}</span>
+              </button>
+            );
+          })}
+          {active && (
+            <button className="btn-text danger" onClick={() => onDiscard(active.id)}>Discard this session</button>
+          )}
+        </div>
+        {note && <p className={`note${status.kind === 'error' ? ' danger' : ''}`} role="status">{note}</p>}
+        {active ? (
+          <button className="btn-primary" onClick={onResume}>Resume {activePlan?.name}</button>
+        ) : (
+          <button className="btn-primary" onClick={() => onStart(plan.id)}>Start {plan.name}</button>
+        )}
+      </div>
     </main>
   );
 }

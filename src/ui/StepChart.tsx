@@ -42,7 +42,7 @@ export function StepChart({ window: win, color, detailed = false }: Props) {
       {detailed &&
         grid.map((w) => (
           <g key={w}>
-            <line x1={box.l} x2={box.w - box.r} y1={y(w)} y2={y(w)} stroke="var(--steel)" />
+            <line x1={box.l} x2={box.w - box.r} y1={y(w)} y2={y(w)} stroke="var(--line)" />
             <text x={box.w} y={y(w) + 4} textAnchor="end" className="chart-label num">{kg(w)}</text>
           </g>
         ))}
@@ -66,7 +66,7 @@ export function StepChart({ window: win, color, detailed = false }: Props) {
           cy={y(p.weight)}
           r={detailed ? 4 : 2.5}
           fill={color}
-          stroke={detailed ? 'var(--graphite)' : 'var(--steel)'}
+          stroke="var(--paper)"
           strokeWidth={detailed ? 2 : 1.5}
         />
       ))}

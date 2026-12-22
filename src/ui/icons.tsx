@@ -1,6 +1,8 @@
 const paths = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
-  pencil: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
+  plus: 'M12 6v12M6 12h12',
+  minus: 'M6 12h12',
+  list: 'M5 8h14M5 12.5h14M5 17h8',
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M15 5l-7 7 7 7',
   forward: 'M9 5l7 7-7 7',

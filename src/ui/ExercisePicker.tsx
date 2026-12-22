@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { exercises } from '../domain/catalogue';
 import { MUSCLES, type ExerciseId, type Muscle } from '../domain/types';
+import { count } from './format';
 import { Icon } from './icons';
 
 interface Props {
@@ -29,22 +30,24 @@ export function ExercisePicker({ planName, chosen, onToggle, onBack }: Props) {
         </button>
         <h1>{planName || 'Exercises'}</h1>
       </header>
-      <label className="field">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search exercises"
-          aria-label="Search exercises"
-          autoCorrect="off"
-        />
-      </label>
-      <div className="filters" role="group" aria-label="Muscle">
-        {[null, ...MUSCLES].map((m) => (
-          <button key={m ?? 'all'} className={m === muscle ? 'on' : ''} aria-pressed={m === muscle} onClick={() => setMuscle(m)}>
-            {m ?? 'All'}
-          </button>
-        ))}
+      <div className="find">
+        <label className="field">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search exercises"
+            aria-label="Search exercises"
+            autoCorrect="off"
+          />
+        </label>
+        <div className="filters" role="group" aria-label="Muscle">
+          {[null, ...MUSCLES].map((m) => (
+            <button key={m ?? 'all'} className={m === muscle ? 'on' : ''} aria-pressed={m === muscle} onClick={() => setMuscle(m)}>
+              {m ?? 'All'}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="scroll">
         {MUSCLES.map((m) => {
@@ -52,7 +55,7 @@ export function ExercisePicker({ planName, chosen, onToggle, onBack }: Props) {
           return (
             group.length > 0 && (
               <section key={m} className="card">
-                <h2 className="muted" style={{ margin: '0 0 4px', fontWeight: 600 }}>{m}</h2>
+                <h2>{m}</h2>
                 {group.map((e) => {
                   const on = chosen.includes(e.id);
                   return (
@@ -66,11 +69,11 @@ export function ExercisePicker({ planName, chosen, onToggle, onBack }: Props) {
             )
           );
         })}
-        {matches.length === 0 && <p className="muted" style={{ textAlign: 'center' }}>No exercises match that search.</p>}
+        {matches.length === 0 && <p className="note">No exercises match that search.</p>}
       </div>
-      <button className="btn-primary" onClick={onBack}>
-        Done, {chosen.length} {chosen.length === 1 ? 'exercise' : 'exercises'}
-      </button>
+      <footer>
+        <button className="btn-primary" onClick={onBack}>Done, {count(chosen.length, 'exercise')}</button>
+      </footer>
     </>
   );
 }
