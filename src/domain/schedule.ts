@@ -1,5 +1,5 @@
-import { exercises, plans, rotation, week } from './catalogue';
 import { nextTargets, type Targets } from './progression';
+import { exerciseOf, plansOf, weekOf } from './program';
 import type { AppData, Entry, ExerciseId, Load, PlanId, Session } from './types';
 
 const byStart = (a: Session, b: Session) => a.startedAt.localeCompare(b.startedAt);
@@ -17,18 +17,25 @@ export interface NextUp {
   day: Day;
 }
 
-const afterInRotation = (plan: PlanId | undefined): PlanId =>
-  rotation[plan === undefined ? 0 : (rotation.indexOf(plan) + 1) % rotation.length] ?? 'A';
+function afterInRotation(data: AppData, last: PlanId | undefined): PlanId {
+  const ids = plansOf(data).map((p) => p.id);
+  return ids[last === undefined ? 0 : (ids.indexOf(last) + 1) % ids.length] ?? '';
+}
 
-/** Today's plan from the week. On a rest day, or once today's plan is done, the plan after the last one finished. */
+/**
+ * Today's plan from the week. On a rest day, or once today's plan is done, the plan after the last one
+ * finished. A week with no days set has no rest days, so it always offers the next plan.
+ */
 export function nextPlan(data: AppData, now: Date): NextUp {
   const today = localDate(now);
   const finished = finishedSessions(data);
+  const week = weekOf(data);
   const planned = week[now.getDay()] ?? null;
   if (planned && !finished.some((s) => s.date === today && s.plan === planned)) return { plan: planned, day: 'planned' };
+  const trained = finished.some((s) => s.date === today);
   return {
-    plan: afterInRotation(finished.at(-1)?.plan),
-    day: finished.some((s) => s.date === today) ? 'done' : 'rest',
+    plan: afterInRotation(data, finished.at(-1)?.plan),
+    day: trained ? 'done' : week.some(Boolean) ? 'rest' : 'planned',
   };
 }
 
@@ -40,7 +47,7 @@ export function exerciseHistory(data: AppData, id: ExerciseId): Load[][] {
 }
 
 export const targetsFor = (data: AppData, id: ExerciseId): Targets =>
-  nextTargets(exercises[id], exerciseHistory(data, id));
+  nextTargets(exerciseOf(data, id), exerciseHistory(data, id));
 
 export function startSession(data: AppData, plan: PlanId, now: Date, id: string): Session {
   const iso = now.toISOString();
@@ -51,7 +58,7 @@ export function startSession(data: AppData, plan: PlanId, now: Date, id: string)
     startedAt: iso,
     updatedAt: iso,
     status: 'active',
-    entries: plans[plan].exercises.map((exercise) => newEntry(data, exercise)),
+    entries: (plansOf(data).find((p) => p.id === plan)?.exercises ?? []).map((exercise) => newEntry(data, exercise)),
   };
 }
 
@@ -59,7 +66,7 @@ export function newEntry(data: AppData, exercise: ExerciseId): Entry {
   const targets = targetsFor(data, exercise);
   return {
     exercise,
-    sets: Array.from({ length: exercises[exercise].sets }, (_, i) => ({
+    sets: Array.from({ length: exerciseOf(data, exercise).sets }, (_, i) => ({
       target: targets.reason === 'baseline' ? null : (targets.sets[i] ?? null),
       actual: null,
     })),

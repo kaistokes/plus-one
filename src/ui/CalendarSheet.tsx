@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { plans } from '../domain/catalogue';
+import { planOfSession } from '../domain/program';
 import { finishedSessions, localDate } from '../domain/schedule';
 import { currentStreak } from '../domain/streak';
-import type { AppData, PlanId } from '../domain/types';
+import type { AppData, Plan } from '../domain/types';
 import { Icon } from './icons';
 
 interface Props {
@@ -27,7 +27,7 @@ export function CalendarSheet({ data, onClose }: Props) {
   const today = localDate(now);
   const [offset, setOffset] = useState(0);
   const shown = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-  const planOn = new Map<string, PlanId>(finishedSessions(data).map((s) => [s.date, s.plan]));
+  const planOn = new Map<string, Plan>(finishedSessions(data).map((s) => [s.date, planOfSession(data, s)]));
   const streak = currentStreak(data, today);
   const cells = monthCells(shown.getFullYear(), shown.getMonth());
   const visits = cells.filter((d) => d && planOn.has(localDate(d))).length;
@@ -77,8 +77,8 @@ export function CalendarSheet({ data, onClose }: Props) {
             return (
               <span
                 key={i}
-                className={`cal-day num${plan ? ` cal-${plans[plan].region}` : ''}${date === today ? ' today' : ''}`}
-                aria-label={plan ? `${date}, ${plans[plan].name}` : date}
+                className={`cal-day num${plan ? ` cal-${plan.region}` : ''}${date === today ? ' today' : ''}`}
+                aria-label={plan ? `${date}, ${plan.name}` : date}
               >
                 {d.getDate()}
               </span>

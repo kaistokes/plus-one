@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { plans } from '../domain/catalogue';
+import { planOfSession } from '../domain/program';
 import { finishedSessions } from '../domain/schedule';
 import type { AppData } from '../domain/types';
 import { shortDate } from './format';
@@ -12,6 +12,7 @@ interface Props {
   status: SyncStatus;
   onSave: (c: SyncConfig | null) => void;
   onSyncNow: () => void;
+  onEditPlans: () => void;
   onClose: () => void;
 }
 
@@ -24,7 +25,7 @@ function exportBackup(data: AppData) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-export function SettingsSheet({ data, config, status, onSave, onSyncNow, onClose }: Props) {
+export function SettingsSheet({ data, config, status, onSave, onSyncNow, onEditPlans, onClose }: Props) {
   const [owner, setOwner] = useState(config?.owner ?? '');
   const [repo, setRepo] = useState(config?.repo ?? 'plus-one-data');
   const [token, setToken] = useState('');
@@ -56,9 +57,11 @@ export function SettingsSheet({ data, config, status, onSave, onSyncNow, onClose
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-label="Settings" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Backup</h2>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Settings</h2>
           <button className="btn-text" onClick={onClose}>Done</button>
         </div>
+        <button className="btn-secondary" onClick={onEditPlans}>Edit plans and exercises</button>
+        <h3 style={{ margin: '8px 0 0', fontSize: 16, fontWeight: 600 }}>Backup</h3>
         <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
           Your log is saved to <span className="num">log.json</span> in a private GitHub repo. Each copy of the app
           (Safari, Home Screen, PC) needs the token once.
@@ -84,7 +87,7 @@ export function SettingsSheet({ data, config, status, onSave, onSyncNow, onClose
         {error && <p style={{ margin: 0, fontSize: 13, color: 'var(--clay-text)' }}>{error}</p>}
         <p className="muted" style={{ margin: 0, color: status.kind === 'error' ? 'var(--clay-text)' : undefined }}>{statusLine}</p>
         <p className="muted" style={{ margin: 0 }}>
-          {last ? `Last session: ${plans[last.plan].name}, ${shortDate(last.date)}` : 'No sessions yet'}
+          {last ? `Last session: ${planOfSession(data, last).name}, ${shortDate(last.date)}` : 'No sessions yet'}
         </p>
         <button className="btn-primary" onClick={save}>Save and sync</button>
         {config && (

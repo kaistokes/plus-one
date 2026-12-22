@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { alternativeOf, exercises, plans } from '../domain/catalogue';
+import { alternativeOf, exercises } from '../domain/catalogue';
+import { planOfSession } from '../domain/program';
 import { exerciseHistory, targetsFor } from '../domain/schedule';
 import type { AppData, ExerciseId, Load, Session } from '../domain/types';
 import { hasIllustration, Illustration } from '../illustrations';
@@ -45,9 +46,10 @@ export function WorkoutScreen({ data, session, onSet, onStep, onSwap, onFinish, 
   const targets = targetsFor(data, entry.exercise);
   const last = exerciseHistory(data, entry.exercise).at(-1);
   const coach = coachLine(exercise.id, targets, last);
-  const alternative = alternativeOf(exercise.id);
+  const pair = alternativeOf(exercise.id);
+  const alternative = session.entries.some((e) => e.exercise === pair) ? undefined : pair;
   const isLast = page === session.entries.length - 1;
-  const plan = plans[session.plan];
+  const plan = planOfSession(data, session);
   const go = (p: number) => {
     setPage(p);
     setEditing(null);

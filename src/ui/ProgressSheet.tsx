@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { exercises, plans } from '../domain/catalogue';
+import { exercises } from '../domain/catalogue';
 import { progressOrder, rangeStart, RANGES, timeline, windowOf, type Range, type Window } from '../domain/progress';
+import { regionOf } from '../domain/program';
 import { addDays, dayNumber, localDate } from '../domain/schedule';
 import type { AppData, ExerciseId } from '../domain/types';
 import { dayMonth, kg } from './format';
@@ -12,10 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-function colorOf(id: ExerciseId): string {
-  const regions = new Set(Object.values(plans).filter((p) => p.exercises.includes(id)).map((p) => p.region));
-  return regions.size !== 1 ? 'var(--cream)' : regions.has('upper') ? 'var(--sage)' : 'var(--dusk)';
-}
+const colorOf = (id: ExerciseId) => (regionOf([id]) === 'upper' ? 'var(--sage)' : 'var(--dusk)');
 
 const signed = (change: number) => (change > 0 ? `+${kg(change)}` : change < 0 ? `−${kg(-change)}` : '±0');
 
@@ -23,7 +21,7 @@ export function ProgressSheet({ data, onClose }: Props) {
   const today = localDate(new Date());
   const [range, setRange] = useState<Range>('All');
   const [open, setOpen] = useState<ExerciseId | null>(null);
-  const lifts = progressOrder
+  const lifts = progressOrder(data)
     .map((id) => ({ id, points: timeline(data, id) }))
     .filter((l) => l.points.length > 0);
   const first = lifts.map((l) => l.points[0]?.date ?? today).sort()[0];

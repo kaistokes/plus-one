@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { exercises } from './catalogue';
 import { progressOrder, rangeStart, timeline, windowOf, type Point } from './progress';
 import type { AppData, Load, Session } from './types';
+import { emptyData } from './types';
 
 const sets = (...pairs: [number, number][]): Load[] => pairs.map(([weight, reps]) => ({ weight, reps }));
 const point = (date: string, ...pairs: [number, number][]): Point => ({ date, weight: pairs[0]?.[0] ?? 0, sets: sets(...pairs) });
@@ -18,8 +18,9 @@ const session = (date: string, status: Session['status'], pushdown: Load[]): Ses
 
 describe('progress', () => {
   it('lists every exercise once, paired with its swap', () => {
-    expect(progressOrder.slice(0, 4)).toEqual(['incline-press', 'bench-press', 'lat-pulldown', 'high-row']);
-    expect([...progressOrder].sort()).toEqual(Object.keys(exercises).sort());
+    const order = progressOrder(emptyData);
+    expect(order.slice(0, 4)).toEqual(['incline-press', 'bench-press', 'lat-pulldown', 'high-row']);
+    expect(new Set(order).size).toBe(order.length);
   });
 
   it('plots the heaviest set of each finished session', () => {

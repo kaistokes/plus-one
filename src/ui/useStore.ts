@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { exercises } from '../domain/catalogue';
 import { nextDown, nextUp } from '../domain/ladder';
 import { mergeData } from '../domain/merge';
-import type { AppData, Entry, Load, Session } from '../domain/types';
+import { exerciseOf } from '../domain/program';
+import type { AppData, Entry, Load, Program, Session } from '../domain/types';
 import { emptyData } from '../domain/types';
 import {
   loadData,
@@ -22,6 +22,7 @@ type Action =
   | { type: 'step'; sessionId: string; entry: number; set: number; field: 'weight' | 'reps'; dir: 1 | -1; fallback: Load }
   | { type: 'swap'; sessionId: string; entry: number; replacement: Entry }
   | { type: 'close'; sessionId: string; status: 'finished' | 'discarded' }
+  | { type: 'program'; program: Program }
   | { type: 'synced'; data: AppData };
 
 interface State {
@@ -64,7 +65,7 @@ function reducer(state: State, action: Action): State {
         data: updateSet(state.data, action.sessionId, action.entry, action.set, (x, id) => {
           const base = x.actual ?? x.target ?? action.fallback;
           if (action.field === 'reps') return { ...base, reps: Math.max(0, base.reps + action.dir) };
-          const { weights } = exercises[id];
+          const { weights } = exerciseOf(state.data, id);
           return { ...base, weight: action.dir > 0 ? nextUp(weights, base.weight) : nextDown(weights, base.weight) };
         }),
       };
@@ -78,6 +79,8 @@ function reducer(state: State, action: Action): State {
       };
     case 'close':
       return { ...state, data: updateSession(state.data, action.sessionId, (s) => ({ ...s, status: action.status })) };
+    case 'program':
+      return { ...state, data: { ...state.data, program: action.program } };
     case 'synced':
       return { ...state, data: mergeData(state.data, action.data) };
   }
@@ -171,7 +174,15 @@ export function useStore() {
     [requestSync],
   );
 
+  const saveProgram = useCallback(
+    (program: Omit<Program, 'updatedAt'>) => {
+      dispatch({ type: 'program', program: { updatedAt: now(), ...program } });
+      requestSync();
+    },
+    [requestSync],
+  );
+
   const unsynced = state.data.sessions.some((s) => s.status === 'finished' && (!syncedAt || s.updatedAt > syncedAt));
 
-  return { ...state, dispatch, config, updateConfig, status, unsynced, requestSync, closeSession };
+  return { ...state, dispatch, config, updateConfig, status, unsynced, requestSync, closeSession, saveProgram };
 }

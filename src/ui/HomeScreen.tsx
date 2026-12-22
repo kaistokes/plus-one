@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { exercises, plans, rotation } from '../domain/catalogue';
+import { exercises } from '../domain/catalogue';
+import { planOfSession, plansOf } from '../domain/program';
 import { activeSession, localDate, nextPlan, targetsFor, type Day } from '../domain/schedule';
 import { currentStreak } from '../domain/streak';
 import type { AppData, PlanId } from '../domain/types';
@@ -37,11 +38,14 @@ const TITLES: Record<Day, string> = { planned: 'Next up', rest: 'Rest day', done
 export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscard, onSettings, onCalendar, onProgress }: Props) {
   const next = nextPlan(data, new Date());
   const [chosen, setChosen] = useState<PlanId | null>(null);
-  const plan = chosen ?? next.plan;
+  const plans = plansOf(data);
+  const plan = plans.find((p) => p.id === (chosen ?? next.plan)) ?? plans[0]!;
   const active = activeSession(data);
+  const activePlan = active && planOfSession(data, active);
   const streak = currentStreak(data, localDate(new Date()));
   const note = unsynced ? unsyncedNote(status) : null;
-  const ids = plans[plan].exercises;
+  const ids = plan.exercises;
+  const restLine = data.program ? 'Nothing planned today. Or train anyway:' : 'Rest or cardio today, 45 to 60 minutes. Or train anyway:';
   const totalSets = ids.reduce((n, id) => n + exercises[id].sets, 0);
 
   return (
@@ -68,10 +72,10 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
       </header>
 
       <div className="scroll">
-        {active ? (
+        {active && activePlan ? (
           <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className={`chip chip-${plans[active.plan].region}`}>{plans[active.plan].name}</span>
+              <span className={`chip chip-${activePlan.region}`}>{activePlan.name}</span>
               <span className="muted">
                 {active.entries.flatMap((e) => e.sets).filter((s) => s.actual).length} of{' '}
                 {active.entries.flatMap((e) => e.sets).length} sets logged
@@ -85,21 +89,21 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
           <>
             {next.day !== 'planned' && (
               <p className="muted" style={{ margin: 0, padding: '0 4px' }}>
-                {next.day === 'rest' ? 'Rest or cardio today, 45 to 60 minutes. Or train anyway:' : "Today's session is logged. Want another?"}
+                {next.day === 'rest' ? restLine : "Today's session is logged. Want another?"}
               </p>
             )}
-            <div className="seg" role="group" aria-label="Plan">
-              {rotation.map((id) => (
-                <button key={id} className={id === plan ? 'on' : ''} aria-pressed={id === plan} onClick={() => setChosen(id)}>
-                  {plans[id].name}
+            <div className="seg seg-plans" role="group" aria-label="Plan">
+              {plans.map((p) => (
+                <button key={p.id} className={p === plan ? 'on' : ''} aria-pressed={p === plan} onClick={() => setChosen(p.id)}>
+                  {p.name}
                 </button>
               ))}
             </div>
             <section className="card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <span className={`chip chip-${plans[plan].region}`}>{plans[plan].name}</span>
+                <span className={`chip chip-${plan.region}`}>{plan.name}</span>
                 <span className="muted">
-                  {ids.length} exercises · {totalSets} sets
+                  {ids.length} {ids.length === 1 ? 'exercise' : 'exercises'} · {totalSets} sets
                 </span>
               </div>
               {ids.map((id) => {
@@ -139,9 +143,9 @@ export function HomeScreen({ data, status, unsynced, onStart, onResume, onDiscar
         </p>
       )}
       {active ? (
-        <button className="btn-primary" onClick={onResume}>Resume {plans[active.plan].name}</button>
+        <button className="btn-primary" onClick={onResume}>Resume {activePlan?.name}</button>
       ) : (
-        <button className="btn-primary" onClick={() => onStart(plan)}>Start {plans[plan].name}</button>
+        <button className="btn-primary" onClick={() => onStart(plan.id)}>Start {plan.name}</button>
       )}
     </main>
   );

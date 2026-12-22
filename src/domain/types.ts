@@ -1,7 +1,12 @@
-/** A and B keep their ids from the old two-plan rotation, so logged sessions still parse. */
-export type PlanId = 'A' | 'B' | 'C' | 'D';
+import type { bank } from './bank';
 
-export type ExerciseId =
+/** A and B keep their ids from the old two-plan rotation, so logged sessions still parse. */
+export type BuiltInPlanId = 'A' | 'B' | 'C' | 'D';
+
+/** A built-in plan's id, or the generated id of a plan the user made. */
+export type PlanId = string;
+
+export type CoreExerciseId =
   | 'incline-press'
   | 'high-row'
   | 'db-lateral-raise'
@@ -26,7 +31,12 @@ export type ExerciseId =
   | 'lying-leg-curl'
   | 'db-side-bend';
 
-export type LoadUnit = 'kg/side' | 'kg/hand' | 'kg bar' | 'kg stack' | 'kg plate';
+export type ExerciseId = CoreExerciseId | keyof typeof bank;
+
+export const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'] as const;
+export type Muscle = (typeof MUSCLES)[number];
+
+export type LoadUnit = 'kg added' | 'kg/side' | 'kg/hand' | 'kg bar' | 'kg stack' | 'kg plate';
 
 export type WeightLadder =
   | { kind: 'step'; step: number }
@@ -37,14 +47,18 @@ export interface Load {
   reps: number;
 }
 
-export interface Exercise {
-  id: ExerciseId;
+export interface ExerciseSpec {
   name: string;
+  muscle: Muscle;
   sets: number;
   repRange: { min: number; max: number };
   unit: LoadUnit;
   weights: WeightLadder;
   startWeight: number;
+}
+
+export interface Exercise extends ExerciseSpec {
+  id: ExerciseId;
 }
 
 export type Region = 'upper' | 'lower';
@@ -78,9 +92,28 @@ export interface Session {
   entries: Entry[];
 }
 
+export interface CustomPlan {
+  id: PlanId;
+  name: string;
+  exercises: ExerciseId[];
+}
+
+/** `kg` moves every lift 1 kg at a time. `machines` follows the stacks measured in the catalogue. */
+export type WeightSteps = 'kg' | 'machines';
+
+export interface Program {
+  updatedAt: string;
+  steps: WeightSteps;
+  plans: CustomPlan[];
+  /** Indexed by `Date.getDay()`, like the built-in week. */
+  week: (PlanId | null)[];
+}
+
 export interface AppData {
   version: 1;
   sessions: Session[];
+  /** Absent until the user makes their own plans. The built-in split applies until then. */
+  program?: Program;
 }
 
 export const emptyData: AppData = { version: 1, sessions: [] };

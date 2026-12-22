@@ -1,52 +1,25 @@
-import type { Exercise, ExerciseId, Plan, PlanId, WeightLadder } from './types';
+import { bank } from './bank';
+import {
+  bar,
+  calfPressStack,
+  dumbbells,
+  heldPlate,
+  hipAbductionStack,
+  plates,
+  pushdownStack,
+  reps,
+  select138Stack,
+  selectStack,
+  stack,
+  trunkReps,
+} from './equipment';
+import type { BuiltInPlanId, CoreExerciseId, Exercise, ExerciseId, Plan } from './types';
 
-const plates: WeightLadder = { kind: 'step', step: 2.5 };
-const bar: WeightLadder = { kind: 'step', step: 5 };
-const stack: WeightLadder = { kind: 'step', step: 5 };
-const pushdownStack: WeightLadder = {
-  kind: 'list',
-  values: [2.5, 5, 7.5, 10, 12.5, 15, 17.5, 21.25, 25, 28.75, 32.5, 36.25, 40, 43.75, 47.5],
-};
-const selectStack: WeightLadder = {
-  kind: 'list',
-  values: [5, 10, 15, 20, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95],
-};
-
-const DUMBBELL_ABOVE_10_STEP = 2.5;
-const dumbbells: WeightLadder = {
-  kind: 'list',
-  values: [
-    ...Array.from({ length: 10 }, (_, i) => i + 1),
-    ...Array.from({ length: 16 }, (_, i) => 10 + (i + 1) * DUMBBELL_ABOVE_10_STEP),
-  ],
-};
-
-const calfPressStack: WeightLadder = {
-  kind: 'list',
-  values: Array.from({ length: 20 }, (_, i) => 5 + i * 10),
-};
-const SELECT_ADD_ON = 2.5;
-const select138Stack: WeightLadder = {
-  kind: 'list',
-  values: Array.from({ length: 20 }, (_, i) => 5 + i * 7).flatMap((plate) => [
-    plate,
-    plate + SELECT_ADD_ON,
-    plate + 2 * SELECT_ADD_ON,
-  ]),
-};
-const hipAbductionStack: WeightLadder = {
-  kind: 'list',
-  values: Array.from({ length: 9 }, (_, i) => (i + 1) * 7),
-};
-const heldPlate: WeightLadder = { kind: 'list', values: [2.5, 5, 10, 15, 20, 25] };
-
-const reps = { min: 5, max: 8 };
-const trunkReps = { min: 8, max: 12 };
-
-export const exercises: Record<ExerciseId, Exercise> = {
+const core: Record<CoreExerciseId, Exercise> = {
   'incline-press': {
     id: 'incline-press',
     name: 'Incline chest press',
+    muscle: 'Chest',
     sets: 3,
     repRange: reps,
     unit: 'kg/side',
@@ -56,6 +29,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'high-row': {
     id: 'high-row',
     name: 'High to low row',
+    muscle: 'Back',
     sets: 2,
     repRange: reps,
     unit: 'kg/side',
@@ -65,6 +39,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'db-lateral-raise': {
     id: 'db-lateral-raise',
     name: 'Seated lateral raise',
+    muscle: 'Shoulders',
     sets: 2,
     repRange: reps,
     unit: 'kg/hand',
@@ -74,6 +49,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'db-curl': {
     id: 'db-curl',
     name: 'Seated dumbbell curl',
+    muscle: 'Biceps',
     sets: 2,
     repRange: reps,
     unit: 'kg/hand',
@@ -83,6 +59,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'cable-pushdown': {
     id: 'cable-pushdown',
     name: 'Single-arm pushdown',
+    muscle: 'Triceps',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -92,6 +69,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'bench-press': {
     id: 'bench-press',
     name: 'Bench press',
+    muscle: 'Chest',
     sets: 3,
     repRange: reps,
     unit: 'kg bar',
@@ -101,6 +79,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'lat-pulldown': {
     id: 'lat-pulldown',
     name: 'Lat pulldown',
+    muscle: 'Back',
     sets: 3,
     repRange: reps,
     unit: 'kg stack',
@@ -110,6 +89,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'machine-lateral-raise': {
     id: 'machine-lateral-raise',
     name: 'Lateral raise machine',
+    muscle: 'Shoulders',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -119,6 +99,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'machine-preacher-curl': {
     id: 'machine-preacher-curl',
     name: 'Preacher curl machine',
+    muscle: 'Biceps',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -128,6 +109,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'shoulder-press': {
     id: 'shoulder-press',
     name: 'Shoulder press',
+    muscle: 'Shoulders',
     sets: 3,
     repRange: reps,
     unit: 'kg/side',
@@ -137,6 +119,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'lat-pullover': {
     id: 'lat-pullover',
     name: 'Cable lat pullover',
+    muscle: 'Back',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -146,6 +129,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'db-shrug': {
     id: 'db-shrug',
     name: 'Dumbbell shrug',
+    muscle: 'Back',
     sets: 2,
     repRange: reps,
     unit: 'kg/hand',
@@ -155,6 +139,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'pec-deck': {
     id: 'pec-deck',
     name: 'Pec deck',
+    muscle: 'Chest',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -164,6 +149,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'calf-press': {
     id: 'calf-press',
     name: 'Calf press',
+    muscle: 'Calves',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -173,6 +159,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'leg-extension': {
     id: 'leg-extension',
     name: 'Leg extension',
+    muscle: 'Quads',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -182,6 +169,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'hack-squat': {
     id: 'hack-squat',
     name: 'Hack squat',
+    muscle: 'Quads',
     sets: 3,
     repRange: reps,
     unit: 'kg/side',
@@ -191,6 +179,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'back-raise': {
     id: 'back-raise',
     name: '45° back raise',
+    muscle: 'Hamstrings',
     sets: 2,
     repRange: reps,
     unit: 'kg plate',
@@ -200,6 +189,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'cable-woodchop': {
     id: 'cable-woodchop',
     name: 'Cable woodchop, each side',
+    muscle: 'Core',
     sets: 3,
     repRange: trunkReps,
     unit: 'kg stack',
@@ -209,6 +199,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'hip-thrust': {
     id: 'hip-thrust',
     name: 'Hip thrust machine',
+    muscle: 'Glutes',
     sets: 3,
     repRange: reps,
     unit: 'kg/side',
@@ -218,6 +209,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'hip-abduction': {
     id: 'hip-abduction',
     name: 'Hip abduction',
+    muscle: 'Glutes',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -227,6 +219,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   rdl: {
     id: 'rdl',
     name: 'Romanian deadlift',
+    muscle: 'Hamstrings',
     sets: 2,
     repRange: reps,
     unit: 'kg bar',
@@ -236,6 +229,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'lying-leg-curl': {
     id: 'lying-leg-curl',
     name: 'Lying leg curl',
+    muscle: 'Hamstrings',
     sets: 2,
     repRange: reps,
     unit: 'kg stack',
@@ -245,6 +239,7 @@ export const exercises: Record<ExerciseId, Exercise> = {
   'db-side-bend': {
     id: 'db-side-bend',
     name: '45° side bend, each side',
+    muscle: 'Core',
     sets: 3,
     repRange: trunkReps,
     unit: 'kg/hand',
@@ -253,7 +248,14 @@ export const exercises: Record<ExerciseId, Exercise> = {
   },
 };
 
-export const plans: Record<PlanId, Plan> = {
+export const exercises = {
+  ...core,
+  ...Object.fromEntries(Object.entries(bank).map(([id, spec]) => [id, { id, ...spec }])),
+} as Record<ExerciseId, Exercise>;
+
+export const isExerciseId = (id: string): id is ExerciseId => Object.hasOwn(exercises, id);
+
+export const plans: Record<BuiltInPlanId, Plan> = {
   A: {
     id: 'A',
     name: 'Upper A',
@@ -281,9 +283,9 @@ export const plans: Record<PlanId, Plan> = {
 };
 
 /** The week, indexed by `Date.getDay()` (Sunday is 0). Days without a plan are rest or cardio. */
-export const week: readonly (PlanId | null)[] = [null, 'A', 'C', null, 'B', 'D', null];
+export const week: readonly (BuiltInPlanId | null)[] = [null, 'A', 'C', null, 'B', 'D', null];
 
-export const rotation: readonly PlanId[] = ['A', 'C', 'B', 'D'];
+export const rotation: readonly BuiltInPlanId[] = ['A', 'C', 'B', 'D'];
 
 const swapPairs: readonly [ExerciseId, ExerciseId][] = [
   ['bench-press', 'incline-press'],

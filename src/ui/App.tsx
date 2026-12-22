@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { blankProgram, copyOfProgram, type ProgramDraft } from '../domain/program';
 import { activeSession, newEntry, startSession } from '../domain/schedule';
 import { CalendarSheet } from './CalendarSheet';
 import { HomeScreen } from './HomeScreen';
+import { PlanEditor } from './PlanEditor';
 import { ProgressSheet } from './ProgressSheet';
 import { SettingsSheet } from './SettingsSheet';
 import { useStore } from './useStore';
+import { WelcomeScreen } from './WelcomeScreen';
 import { WorkoutScreen } from './WorkoutScreen';
 
 export function App() {
@@ -13,13 +16,21 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [progressOpen, setProgressOpen] = useState(false);
+  const [draft, setDraft] = useState<ProgramDraft | null>(null);
   if (!store.loaded) return null;
 
   const active = activeSession(store.data);
+  const isNew = !store.data.program && store.data.sessions.length === 0;
 
   return (
     <>
-      {(inWorkout ?? Boolean(active)) && active ? (
+      {isNew ? (
+        <WelcomeScreen
+          onBuild={() => setDraft(blankProgram())}
+          onReadyMade={() => setDraft(copyOfProgram(store.data, 'kg'))}
+          onRestore={() => setSettingsOpen(true)}
+        />
+      ) : (inWorkout ?? Boolean(active)) && active ? (
         <WorkoutScreen
           data={store.data}
           session={active}
@@ -63,7 +74,21 @@ export function App() {
           status={store.status}
           onSave={(c) => void store.updateConfig(c)}
           onSyncNow={store.requestSync}
+          onEditPlans={() => {
+            setSettingsOpen(false);
+            setDraft(copyOfProgram(store.data));
+          }}
           onClose={() => setSettingsOpen(false)}
+        />
+      )}
+      {draft && (
+        <PlanEditor
+          initial={draft}
+          onSave={(program) => {
+            store.saveProgram(program);
+            setDraft(null);
+          }}
+          onClose={() => setDraft(null)}
         />
       )}
     </>

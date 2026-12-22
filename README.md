@@ -15,6 +15,18 @@ A progressive overload tracker for an iPhone, built as an installable web app. I
 
 The home screen opens on today's plan. On a rest day, or once today's plan is logged, it offers the plan after the last one you finished, and the four plan buttons let you pick any of them. Plans and the week live in [src/domain/catalogue.ts](src/domain/catalogue.ts).
 
+## Your own plans
+
+A new copy of the app asks you to choose your exercises before anything else. Pick them from the exercise bank, by muscle or by search, and set which days each plan falls on. With no days set, the app offers your plans in order.
+
+To change plans later, tap the gear, then Edit plans and exercises. Weight steps has two settings: 1 kg at a time, which suits any gym, or the preset machine stacks described under [Changing equipment steps](#changing-equipment-steps). Hold the plus or minus button to move the weight quickly.
+
+If you never edit your plans, the four-day week above applies. The bank is in [src/domain/bank.ts](src/domain/bank.ts).
+
+## Share it with a friend
+
+Send them the address below. They install it the same way and don't need a developer account. Their plans and log stay on their own phone, separate from yours.
+
 ## How the targets work
 
 Every exercise uses a 5 to 8 rep range (double progression), except the two oblique lifts, the woodchop and side bend, which use 8 to 12 per side. Each set has its own target, and the heaviest set always comes first, when you have the most energy.
@@ -61,7 +73,7 @@ Syncing merges sessions by ID, so syncing twice or after a session logged offlin
 
 ## Changing equipment steps
 
-Weights move along a ladder per exercise in [src/domain/catalogue.ts](src/domain/catalogue.ts). Plates step by 2.5 kg per side, the bench bar by 5 kg and the lat pulldown stack by 5 kg. The pushdown stack goes up 2.5 kg at a time to 17.5 kg, then 3.75 kg (21.25, 25, 28.75 and so on). The lateral raise, preacher curl and lying leg curl machines follow the Select stack (5 to 25 kg by 5, then by 7 to 95). The calf press goes 5, 15, 25 and on to 195 kg. The leg extension and pec deck stacks go up 7 kg at a time from 5 to 138, with two 2.5 kg add-on plates filling the gaps. The pec deck's stack is taken from Hammer Strength's spec (138 kg) and still needs checking at the gym. The hip abduction stack goes up 7 kg at a time to 63. The lat pullover and woodchop share the pushdown stack. The 45° back raise holds one plate (2.5, 5, 10, 15, 20 or 25 kg). Dumbbells go up 1 kg at a time to 10 kg, then by `DUMBBELL_ABOVE_10_STEP` (2.5 kg). The weight you log always wins over the suggestion.
+Weights move along a ladder per exercise. The ladders are in [src/domain/equipment.ts](src/domain/equipment.ts), and [src/domain/catalogue.ts](src/domain/catalogue.ts) says which exercise uses which. Plates step by 2.5 kg per side, the bench bar by 5 kg and the lat pulldown stack by 5 kg. The pushdown stack goes up 2.5 kg at a time to 17.5 kg, then 3.75 kg (21.25, 25, 28.75 and so on). The lateral raise, preacher curl and lying leg curl machines follow the Select stack (5 to 25 kg by 5, then by 7 to 95). The calf press goes 5, 15, 25 and on to 195 kg. The leg extension and pec deck stacks go up 7 kg at a time from 5 to 138, with two 2.5 kg add-on plates filling the gaps. The pec deck's stack is taken from Hammer Strength's spec (138 kg) and still needs checking at the gym. The hip abduction stack goes up 7 kg at a time to 63. The lat pullover and woodchop share the pushdown stack. The 45° back raise holds one plate (2.5, 5, 10, 15, 20 or 25 kg). Dumbbells go up 1 kg at a time to 10 kg, then by `DUMBBELL_ABOVE_10_STEP` (2.5 kg). The weight you log always wins over the suggestion.
 
 ## Development
 
@@ -79,4 +91,3 @@ These are out of scope for the first version, and the data model already support
 
 - **Streak counter.** You train every other day, so a day counts if no gap between sessions is longer than 2 days. Every session already stores its date.
 - **History chart.** Per exercise, built from the same session log.
-- **Editing machines and exercises.** Move the catalogue from code into the stored data and add an edit screen.

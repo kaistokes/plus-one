@@ -1,6 +1,7 @@
 import type { Exercise, Load, SetLog } from '../domain/types';
 import { isBelow, kg } from './format';
 import { Icon } from './icons';
+import { useHold } from './useHold';
 
 interface Props {
   index: number;
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export function SetRow({ index, set, fallback, exercise, editing, onEdit, onChange, onStep }: Props) {
+  const lighter = useHold(() => onStep('weight', -1));
+  const heavier = useHold(() => onStep('weight', 1));
   const shown = set.actual ?? set.target ?? fallback;
   const done = set.actual !== null;
   const below = isBelow(set);
@@ -52,12 +55,12 @@ export function SetRow({ index, set, fallback, exercise, editing, onEdit, onChan
       {editing && (
         <div className="editor">
           <div className="stepper">
-            <button onClick={() => onStep('weight', -1)} aria-label="Less weight">−</button>
+            <button {...lighter} aria-label="Less weight">−</button>
             <span className="num" style={{ fontSize: 20 }}>
               {kg(shown.weight)}
               <span className="unit">{exercise.unit}</span>
             </span>
-            <button onClick={() => onStep('weight', 1)} aria-label="More weight">+</button>
+            <button {...heavier} aria-label="More weight">+</button>
           </div>
           <div className="stepper">
             <button onClick={() => onStep('reps', -1)} aria-label="Fewer reps">−</button>
