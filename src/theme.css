@@ -10,6 +10,7 @@
   --well: #ddd2b9;
   --line: #d8cfba;
   --cream: #fffdf7;
+  --sky-top: #5d81a8;
   --lamp: #ffd27a;
   --rust: #a03f1c;
   --teal: #1f6478;
@@ -173,6 +174,22 @@ button:disabled {
   -webkit-mask-box-image: var(--card) 108 fill / 36px stretch;
 }
 
+/* iOS colours the area behind its clock to match a fixed bar at the top edge, so this one matches the sky.
+   It skips bars that are thinner or ignore touches, and then blurs the top of the page instead. */
+.sky-edge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 6px;
+  background: var(--sky-top);
+}
+
+.sky-edge.dim {
+  background: color-mix(in srgb, var(--sky-top), rgb(7 21 34) 45%);
+}
+
 /* Screens */
 
 .screen {
@@ -199,6 +216,16 @@ button:disabled {
   inset: 0;
   background: linear-gradient(#5c80a8, #c6a8a4 45%, #3c4668 60%);
   touch-action: pan-y;
+}
+
+/* Eases the flat colour behind the clock into the brushwork. */
+.land::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 56px;
+  background: linear-gradient(var(--sky-top) 8px, transparent);
+  pointer-events: none;
 }
 
 .land canvas {
@@ -904,7 +931,7 @@ button:disabled {
   padding: calc(env(safe-area-inset-top) + 8px) max(8px, calc(50% - 232px)) 30px;
   color: var(--cream);
   text-shadow: 0 1px 10px rgb(7 21 34 / 0.6), 0 0 2px rgb(7 21 34 / 0.4);
-  background: #41618a url('./ui/scene/art/SkyDay.webp') 30% 20% / 900px;
+  background: linear-gradient(var(--sky-top) 8px, transparent 56px), #4489b0 url('./ui/scene/art/SkyDay.webp') 30% 0 / 900px;
 }
 
 .editor-head::after {

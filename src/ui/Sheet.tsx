@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { renewSkyEdge } from './skyEdge';
 
 interface Props {
   label: string;
@@ -14,6 +15,11 @@ export function Sheet({ label, heading, onClose, children }: Props) {
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  useEffect(() => {
+    renewSkyEdge(true);
+    return () => renewSkyEdge(false);
+  }, []);
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>

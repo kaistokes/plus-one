@@ -1,3 +1,4 @@
+import { renewSkyEdge } from '../skyEdge';
 import { blendColumn, canvas, loadPaint, picture, skylines, type Light, type Tone } from './paint';
 import { Spring } from './spring';
 
@@ -71,6 +72,8 @@ const VEIL_PX = 256;
 
 const RED = ['#cf4a35', '#c94530', '#d6543d'];
 const PALE = ['#fffaf0', '#f6eee0', '#fffdf7'];
+/** The colour along the top edge of each sky. iOS paints the area behind its clock with it. */
+const SKY_TOP: Record<Light, readonly [number, number, number]> = { Dawn: [93, 129, 168], Day: [68, 137, 176], Dusk: [16, 49, 78] };
 const GROUND: Record<Light, readonly [number, number, number]> = { Dawn: [51, 58, 88], Day: [72, 112, 78], Dusk: [18, 21, 46] };
 
 /** Clouds and flags keep drifting for this long after the last touch, at a slower frame rate, to save battery. */
@@ -121,6 +124,7 @@ class Scene {
   private ceiling = 0;
   private placed = false;
   private light = lightAt(0);
+  private skyTop = '';
 
   private camera = new Spring(0, 42, 12.5);
   private wide = new Spring(1, 38, 12.4);
@@ -402,7 +406,10 @@ class Scene {
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.globalAlpha = 1;
     const { from, to, t } = this.light;
-    g.fillStyle = `rgb(${GROUND[from].map((v, i) => Math.round(mix(v, GROUND[to][i]!, t))).join()})`;
+    const between = (c: typeof GROUND) => `rgb(${c[from].map((v, i) => Math.round(mix(v, c[to][i]!, t))).join()})`;
+    const top = between(SKY_TOP);
+    if (top !== this.skyTop) this.tintEdge(top);
+    g.fillStyle = between(GROUND);
     g.fillRect(0, 0, w, h);
 
     const skyHeight = base - 10;
@@ -430,6 +437,12 @@ class Scene {
       g.globalAlpha = 1;
     }
     if (model.view === 'finish') this.drawCamp(now, base);
+  }
+
+  private tintEdge(color: string) {
+    this.skyTop = color;
+    document.documentElement.style.setProperty('--sky-top', color);
+    renewSkyEdge();
   }
 
   private drawSun(hour: number, wide: number, base: number) {
