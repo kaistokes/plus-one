@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { exercises } from '../domain/catalogue';
 import { progressOrder, rangeStart, RANGES, timeline, windowOf, type Range, type Window } from '../domain/progress';
 import { regionOf } from '../domain/program';
@@ -22,6 +22,11 @@ export function ProgressSheet({ data, onClose }: Props) {
   const today = localDate(new Date());
   const [range, setRange] = useState<Range>('All');
   const [open, setOpen] = useState<ExerciseId | null>(null);
+  const body = useRef<Element | null>(null);
+  const place = useRef(0);
+  useLayoutEffect(() => {
+    if (body.current) body.current.scrollTop = open ? 0 : place.current;
+  }, [open]);
   const lifts = progressOrder(data)
     .map((id) => ({ id, points: timeline(data, id) }))
     .filter((l) => l.points.length > 0);
@@ -66,7 +71,11 @@ export function ProgressSheet({ data, onClose }: Props) {
             {lifts.map(({ id, points }) => {
               const win = windowOf(points, from, today);
               return (
-                <button key={id} className="card tile" onClick={() => setOpen(id)}>
+                <button key={id} className="card tile" onClick={(e) => {
+                    body.current = e.currentTarget.closest('.sheet-body');
+                    place.current = body.current?.scrollTop ?? 0;
+                    setOpen(id);
+                  }}>
                   <span className="muted tile-name">{exercises[id].name}</span>
                   <span className="reading num">
                     <b>{kg(win.current)}</b>

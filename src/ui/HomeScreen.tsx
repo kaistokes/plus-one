@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { exercises } from '../domain/catalogue';
 import { planOfSession, plansOf } from '../domain/program';
 import { activeSession, localDate, nextPlan, targetsFor, type Day } from '../domain/schedule';
@@ -52,6 +52,11 @@ export function HomeScreen({ data, status, unsynced, lift, onLift, onStart, onRe
   const lifts = useMemo(() => (active ? liftsOfSession(data, active) : liftsOfPlan(data, plan)), [data, active, plan]);
   const restLine = data.program ? 'Nothing planned today, but you can still train.' : 'Rest, or 45 to 60 minutes of cardio.';
 
+  const rows = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    rows.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, []);
+
   const targetOf = (id: ExerciseId) => {
     const targets = targetsFor(data, id);
     return targets.reason === 'baseline' ? 'First time' : describeSets(targets.sets);
@@ -89,19 +94,21 @@ export function HomeScreen({ data, status, unsynced, lift, onLift, onStart, onRe
       </div>
 
       <div className="page">
-        <div className="card rows" key={active?.id ?? plan.id}>
-          {lifts.map((l, i) => {
-            const id = l.id as ExerciseId;
-            return (
-              <button key={id} className="row" style={{ animationDelay: `${Math.min(i, 8) * 32}ms` }} aria-pressed={i === lift} onClick={() => onLift(i)}>
-                <b>{exercises[id].name}</b>
-                <span className="num">{active ? progressOf(l.done) : targetOf(id)}</span>
-              </button>
-            );
-          })}
-          {active && (
-            <button className="btn-text danger" onClick={() => onDiscard(active.id)}>Discard this session</button>
-          )}
+        <div className="card list">
+          <div className="rows" ref={rows} key={active?.id ?? plan.id}>
+            {lifts.map((l, i) => {
+              const id = l.id as ExerciseId;
+              return (
+                <button key={id} className="row" style={{ animationDelay: `${Math.min(i, 8) * 32}ms` }} aria-pressed={i === lift} onClick={() => onLift(i)}>
+                  <b>{exercises[id].name}</b>
+                  <span className="num">{active ? progressOf(l.done) : targetOf(id)}</span>
+                </button>
+              );
+            })}
+            {active && (
+              <button className="btn-text danger" onClick={() => onDiscard(active.id)}>Discard this session</button>
+            )}
+          </div>
         </div>
         {note && <p className={`note${status.kind === 'error' ? ' danger' : ''}`} role="status">{note}</p>}
         {active ? (

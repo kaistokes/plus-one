@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { exercises } from '../domain/catalogue';
 import { blankPlan, draftProblem, MAX_PLANS, type ProgramDraft } from '../domain/program';
 import type { CustomPlan, PlanId, WeightSteps } from '../domain/types';
@@ -36,6 +36,15 @@ function moveUp<T>(list: readonly T[], i: number): T[] {
 export function PlanEditor({ initial, onSave, onClose }: Props) {
   const [draft, setDraft] = useState(initial);
   const [picking, setPicking] = useState<PlanId | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const place = useRef(0);
+  useLayoutEffect(() => {
+    if (!picking && list.current) list.current.scrollTop = place.current;
+  }, [picking]);
+  const pickFor = (id: PlanId) => {
+    place.current = list.current?.scrollTop ?? 0;
+    setPicking(id);
+  };
   const problem = draftProblem(draft);
   const pickingPlan = draft.plans.find((p) => p.id === picking);
 
@@ -80,7 +89,7 @@ export function PlanEditor({ initial, onSave, onClose }: Props) {
         </button>
         <h1>Your plans</h1>
       </header>
-      <div className="scroll">
+      <div className="scroll" ref={list}>
         {draft.plans.map((plan) => (
           <section key={plan.id} className="card plan-card">
             <div className="plan-name">
@@ -94,7 +103,7 @@ export function PlanEditor({ initial, onSave, onClose }: Props) {
                 />
               </label>
               {draft.plans.length > 1 && (
-                <button className="btn-text" onClick={() => remove(plan)} aria-label={`Delete ${plan.name}`}>Delete</button>
+                <button className="btn-text danger" onClick={() => remove(plan)} aria-label={`Delete ${plan.name}`}>Delete</button>
               )}
             </div>
             <div className="days" role="group" aria-label={`Days for ${plan.name}`}>
@@ -129,7 +138,7 @@ export function PlanEditor({ initial, onSave, onClose }: Props) {
                 </div>
               ))}
             </div>
-            <button className="btn-secondary" onClick={() => setPicking(plan.id)}>Add exercises</button>
+            <button className="btn-secondary" onClick={() => pickFor(plan.id)}>Add exercises</button>
           </section>
         ))}
         {draft.plans.length < MAX_PLANS && (

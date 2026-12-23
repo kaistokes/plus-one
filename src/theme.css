@@ -321,6 +321,11 @@ button:disabled {
   line-height: 1.1;
 }
 
+.headline h1,
+.headline p {
+  text-wrap: balance;
+}
+
 .headline p {
   margin-top: 6px;
   font-size: 16px;
@@ -397,9 +402,16 @@ button:disabled {
   height: 55%;
 }
 
-.rows {
+/* The panel stays put while the rows scroll inside it. */
+.list {
   flex: 1;
   min-height: 0;
+  display: flex;
+  padding: 0;
+}
+
+.rows {
+  flex: 1;
   overflow-y: auto;
   scrollbar-width: none;
   padding: 8px 6px;
@@ -495,6 +507,17 @@ button:disabled {
 .sets button:active {
   scale: 0.94;
   transition-duration: 0.07s;
+}
+
+.icon-btn:active:not(:disabled),
+.btn-text:active,
+.row:active,
+.tile:active,
+.pick-row:active,
+.seg button:active,
+.filters button:active,
+.days button:active {
+  opacity: 0.55;
 }
 
 /* Workout */

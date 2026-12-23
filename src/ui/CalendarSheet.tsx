@@ -14,14 +14,12 @@ interface Props {
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
+/** Always six weeks, so the month arrows stay put. */
 function monthCells(year: number, month: number): (Date | null)[] {
   const first = new Date(year, month, 1);
   const lead = (first.getDay() + 6) % 7;
   const length = new Date(year, month + 1, 0).getDate();
-  return [
-    ...Array.from({ length: lead }, () => null),
-    ...Array.from({ length }, (_, i) => new Date(year, month, i + 1)),
-  ];
+  return Array.from({ length: 42 }, (_, i) => (i < lead || i >= lead + length ? null : new Date(year, month, i - lead + 1)));
 }
 
 export function CalendarSheet({ data, onClose }: Props) {
@@ -65,7 +63,7 @@ export function CalendarSheet({ data, onClose }: Props) {
           <span key={i} className="muted">{d}</span>
         ))}
         {cells.map((d, i) => {
-          if (!d) return <span key={i} />;
+          if (!d) return <span key={i} className="cal-day" />;
           const date = localDate(d);
           const plan = planOn.get(date);
           return (

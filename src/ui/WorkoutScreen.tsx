@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { exercises } from '../domain/catalogue';
 import { nextDown, nextUp } from '../domain/ladder';
 import { epley } from '../domain/progression';
@@ -29,6 +29,9 @@ interface Props {
 
 /** A second tap this soon after the first is the same tap, so it can't log two sets or skip a lift. */
 const DOUBLE_TAP_MS = 350;
+
+/** Keeps clearing a set from looking like logging one. */
+const CLEAR_COLOR = { '--mark': 'var(--well)' } as CSSProperties;
 
 function useWakeLock() {
   useEffect(() => {
@@ -108,6 +111,8 @@ export function WorkoutScreen({ data, session, lift, onLift, onSet, onStep, onSw
       setPicked(at);
       return;
     }
+    // Stay on this lift once its last set is logged, instead of moving to the first unfinished one.
+    onLift(lift);
     onSet(lift, at, shown);
     sparkle(setsRow.current?.children[at]);
     setPicked(null);
@@ -149,7 +154,7 @@ export function WorkoutScreen({ data, session, lift, onLift, onSet, onStep, onSw
                 className={`num${state}`}
                 aria-pressed={i === at}
                 aria-label={`Set ${i + 1}, ${kg(load.weight)} by ${load.reps}${set.actual ? ', logged' : ''}`}
-                onClick={() => setPicked(i)}
+                onClick={() => setPicked(i === picked ? null : i)}
               >
                 {kg(load.weight)} × {load.reps}
               </button>
@@ -160,7 +165,7 @@ export function WorkoutScreen({ data, session, lift, onLift, onSet, onStep, onSw
           <Dial name="weight" text={kg(shown.weight)} value={shown.weight} unit={unitName[exercise.unit]} onStep={(dir) => step('weight', dir)} />
           <Dial name="reps" text={String(shown.reps)} value={shown.reps} unit="reps" onStep={(dir) => step('reps', dir)} />
         </div>
-        <button className="btn-primary" onClick={press}><Roll text={action} /></button>
+        <button className="btn-primary" style={current?.actual ? CLEAR_COLOR : undefined} onClick={press}><Roll text={action} /></button>
       </div>
 
       {listOpen && (
